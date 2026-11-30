@@ -100,3 +100,13 @@ The proposal's initial plan is:
 ## Academic Note
 
 This repository is for the CSE4104 team project. Requirements and designs should remain consistent with the team's approved proposal, SRS, and system design documents.
+
+## Weekly Assignment Status
+
+- **Week 1 – Project Proposal:** located and reviewed.
+- **Week 2:** not verified as a distinct assignment. A file labelled as a Week 2 proposal is not sufficient evidence of the required Week 2 task. The Week 4 system-design document also states that a separate Week 2 file was unavailable when it was prepared.
+- **Week 3 – SRS:** located and reviewed.
+- **Week 4 – System Design & Software Architecture:** located and reviewed.
+- **Week 5 – UI/UX Design & Development Planning:** located and reviewed.
+
+Do not mark Week 2 complete until the instructor's original Week 2 prompt or a clearly identified Week 2 deliverable is available. Preserve original submitted files; do not substitute reconstructed documents.
