@@ -7,6 +7,7 @@ const db = require("./config/db");
 const authRoutes = require("./routes/auth.routes");
 const userRoutes = require("./routes/user.routes");
 const courseRoutes = require("./routes/course.routes");
+const documentRoutes = require("./routes/document.routes");
 const errorHandler = require("./middleware/errorHandler");
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
@@ -30,6 +31,7 @@ app.get("/api/health", async (req, res, next) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/courses", courseRoutes);
+app.use("/api/documents", documentRoutes);
 app.use((req, res) => res.status(404).json({ error: "Endpoint not found." }));
 app.use(errorHandler);
 
