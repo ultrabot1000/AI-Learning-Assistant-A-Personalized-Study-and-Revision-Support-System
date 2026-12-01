@@ -33,7 +33,7 @@ A student-focused application that helps university students organize course mat
 | Database | PostgreSQL; pgvector integration is planned for the retrieval phase |
 | Authentication | JWT and bcrypt |
 | Validation | Zod |
-| Document processing | Multer and pdf-parse (planned) |
+| Document processing | Multer and pdf-parse (PDF upload and text extraction endpoint added) |
 | AI integration | OpenAI API or Gemini API; final provider selection remains pending |
 | API testing | Postman |
 
@@ -77,6 +77,11 @@ Never commit the real `.env` file, credentials, or API keys.
 | POST | /api/courses | Bearer JWT |
 | GET | /api/courses/:id | Bearer JWT |
 | DELETE | /api/courses/:id | Bearer JWT |
+| GET | /api/documents | Bearer JWT |
+| POST | /api/documents/text | Bearer JWT |
+| POST | /api/documents/upload | Bearer JWT |
+| GET | /api/documents/:id | Bearer JWT |
+| DELETE | /api/documents/:id | Bearer JWT |
 
 Passwords are hashed with bcrypt. Login returns a JWT. Protected endpoints require an Authorization Bearer token. Course operations are scoped to the authenticated user. Request validation, parameterized SQL, centralized error handling, Helmet, CORS configuration, and rate limiting are included.
 
