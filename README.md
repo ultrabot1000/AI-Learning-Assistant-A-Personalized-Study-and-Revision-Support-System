@@ -24,62 +24,73 @@ A student-focused application that helps university students organize course mat
 - Explain concepts in English or Bangla at selectable difficulty levels.
 - Support responsible AI use, privacy, and verification of generated content.
 
-## Planned Features
-
-- User registration and login
-- Course and learning-material management
-- Document-based AI question answering
-- Summaries and key-point extraction
-- Quiz and flashcard generation
-- English–Bangla explanations
-- Study dashboard and progress tracking
-- Revision reminders
-- Privacy controls and AI-content labels
-
-## Technology Stack (Proposed)
+## Technology Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React.js, Tailwind CSS, react-i18next |
-| Backend | Node.js, Express.js, JWT |
-| Database | PostgreSQL with pgvector |
-| Document processing | Multer, pdf-parse |
-| AI integration | OpenAI API or Gemini API (final choice after feasibility and cost review) |
-| Prototype file storage | Local storage |
-| Deployment plan | Vercel (frontend), Render (backend/database) |
-| Development tools | Git, GitHub, Postman, GitHub Projects |
-
-The stack is proposed and may be adjusted based on team skills, API availability, cost, and instructor feedback. Do not commit API keys, passwords, or other secrets.
+| Frontend | React.js, Tailwind CSS, react-i18next (planned) |
+| Backend | Node.js, Express.js |
+| Database | PostgreSQL; pgvector integration is planned for the retrieval phase |
+| Authentication | JWT and bcrypt |
+| Validation | Zod |
+| Document processing | Multer and pdf-parse (planned) |
+| AI integration | OpenAI API or Gemini API; final provider selection remains pending |
+| API testing | Postman |
 
 ## Repository Structure
 
 ```
-frontend/        # React application
-backend/         # Express API
-database/        # Database schema and migrations
-documentation/   # Week 1–5 reports and project documents
-design/          # UI/UX screens and wireframes
-diagrams/        # Architecture, ER, UML and activity diagrams
+backend/            # Express API, authentication and course endpoints
+database/           # PostgreSQL schema
+documentation/      # Weekly reports and project documents
+design/             # UI/UX screens and wireframes
+diagrams/           # Architecture, ER, UML and activity diagrams
+postman/            # API test collection
+frontend/           # React application (planned)
 README.md
 ```
 
-## Getting Started
+## Backend Setup (Week 6)
 
-This repository is currently the project documentation and development scaffold. Application code and exact run commands will be added as implementation begins.
+Requirements: Node.js 20+, PostgreSQL, and npm.
 
-1. Install Git and Node.js (LTS) before frontend/backend development.
-2. Clone this repository.
-3. Review the documents in `documentation/` and designs in `design/`.
-4. Follow the setup instructions that will be added to `frontend/` and `backend/` as those applications are initialized.
-5. Never commit `.env` files or API credentials.
+1. Create a PostgreSQL database named `ai_learning_assistant`.
+2. Copy `backend/.env.example` to `backend/.env` and configure the database URL, a unique JWT secret (at least 32 characters), and frontend CORS origin.
+3. From the backend directory install dependencies: `npm install`.
+4. Apply the schema from the repository root: `psql "$DATABASE_URL" -f database/schema.sql`.
+5. Start the development server from `backend/`: `npm run dev`.
+6. Check `GET http://localhost:5000/api/health`.
 
-## Project Scope
+Never commit the real `.env` file, credentials, or API keys.
 
-The initial prototype focuses on the user interface, document/text input, document-grounded Q&A, summary generation, and basic quiz generation. Advanced teacher dashboards, advanced analytics, mobile applications, and large-scale deployment are outside the initial prototype scope unless time permits.
+## Implemented API Endpoints
 
-## Development Milestones
+| Method | Endpoint | Authentication |
+|---|---|---|
+| GET | /api/health | No |
+| POST | /api/auth/register | No |
+| POST | /api/auth/login | No |
+| POST | /api/auth/logout | Bearer JWT |
+| GET | /api/users/profile | Bearer JWT |
+| PUT | /api/users/profile | Bearer JWT |
+| GET | /api/courses | Bearer JWT |
+| POST | /api/courses | Bearer JWT |
+| GET | /api/courses/:id | Bearer JWT |
+| DELETE | /api/courses/:id | Bearer JWT |
 
-The proposal's initial plan is:
+Passwords are hashed with bcrypt. Login returns a JWT. Protected endpoints require an Authorization Bearer token. Course operations are scoped to the authenticated user. Request validation, parameterized SQL, centralized error handling, Helmet, CORS configuration, and rate limiting are included.
+
+## Database Entities
+
+The initial schema implements the SRS data model: `users`, `courses`, `documents`, `document_chunks`, `chat_messages`, `quizzes`, `questions`, and `quiz_results`. Primary keys, foreign keys, unique constraints, checks, and indexes are included. The vector column is intentionally deferred until the embedding model and vector dimension are chosen.
+
+## API Testing
+
+Import `postman/AI-Learning-Assistant.postman_collection.json` into Postman. Set the base URL to `http://localhost:5000`, register and log in, then run the protected requests. The collection saves the returned token for subsequent requests.
+
+**Testing status:** the collection and requests are prepared, but the backend and database still need to be run in the team's environment. Do not treat screenshots or test outcomes as completed until actual results have been captured.
+
+## Development Roadmap
 
 - Weeks 1–2: Idea, research, proposal, repository setup, wireframes, database design
 - Weeks 3–4: Authentication, base UI, file upload, text extraction
@@ -89,24 +100,35 @@ The proposal's initial plan is:
 - Weeks 12–13: Testing, answer-quality evaluation, security and privacy review
 - Week 14: Deployment, documentation, final presentation
 
+## Weekly Assignment Status
+
+- **Week 1 – Project Proposal:** located in project materials.
+- **Week 2:** a distinct assignment deliverable remains unverified.
+- **Week 3 – SRS:** located in project materials.
+- **Week 4 – System Design & Software Architecture:** located in project materials.
+- **Week 5 – UI/UX Design & Development Planning:** located in project materials.
+- **Week 6 – Backend Development and Database Implementation:** initial backend code, database schema, Postman collection, and progress-report draft added. Runtime testing and screenshots are still pending.
+
+## Week 6 Deliverables
+
+- Backend source: `backend/`
+- PostgreSQL schema: `database/schema.sql`
+- Postman collection: `postman/AI-Learning-Assistant.postman_collection.json`
+- Backend setup guide: `backend/README.md`
+- Progress report draft: `documentation/Week06_Backend_Progress.md`
+
+## Not Yet Implemented
+
+Document upload and extraction, chunking and vector embeddings, document-grounded chat, AI summaries, quiz generation and attempt APIs, password reset, refresh tokens, and admin-management APIs remain future work. The current backend is an initial functional scaffold; it is not yet a complete implementation of the full SRS.
+
 ## Contribution Workflow
 
 - Work on a separate feature branch when practical.
-- Use clear commit messages describing actual changes.
+- Use meaningful commit messages describing actual changes.
 - Review changes before merging into `main`.
-- Keep the README and documentation updated.
+- Keep documentation updated as implementation and tests progress.
 - Add teammates as collaborators through GitHub repository settings.
 
 ## Academic Note
 
-This repository is for the CSE4104 team project. Requirements and designs should remain consistent with the team's approved proposal, SRS, and system design documents.
-
-## Weekly Assignment Status
-
-- **Week 1 – Project Proposal:** located and reviewed.
-- **Week 2:** not verified as a distinct assignment. A file labelled as a Week 2 proposal is not sufficient evidence of the required Week 2 task. The Week 4 system-design document also states that a separate Week 2 file was unavailable when it was prepared.
-- **Week 3 – SRS:** located and reviewed.
-- **Week 4 – System Design & Software Architecture:** located and reviewed.
-- **Week 5 – UI/UX Design & Development Planning:** located and reviewed.
-
-Do not mark Week 2 complete until the instructor's original Week 2 prompt or a clearly identified Week 2 deliverable is available. Preserve original submitted files; do not substitute reconstructed documents.
+This repository records actual implementation progress. Proposed or planned features are identified as such; API test success, screenshots, deployment, and completion are not claimed until verified.
