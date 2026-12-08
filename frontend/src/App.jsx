@@ -1,54 +1,49 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import api from './api/client';
 
-const features = [
-  { icon: '▤', title: 'Your materials, organised', text: 'Keep course notes and learning documents together in one place.' },
-  { icon: '✦', title: 'Learn with AI support', text: 'Ask questions about your study materials and explore concepts.' },
-  { icon: '✓', title: 'Revise with confidence', text: 'Turn learning materials into summaries and practice activities.' },
-];
-
-function App() {
-  return (
-    <main>
-      <nav className="nav wrap">
-        <Link className="brand" to="/"><span className="brand-mark">✦</span> Learn<span>Mate</span></Link>
-        <div className="nav-links"><a href="#features">Features</a><a href="#how">How it works</a></div>
-        <div className="nav-actions"><Link className="login-link" to="/login">Log in</Link><Link className="button button-small" to="/register">Get started <span>→</span></Link></div>
-      </nav>
-
-      <section className="hero wrap">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="pulse" /> YOUR PERSONAL AI STUDY COMPANION</div>
-          <h1>Study smarter.<br /><span>Understand deeper.</span></h1>
-          <p className="hero-text">Bring your course materials together, ask better questions, and make every study session count.</p>
-          <div className="hero-actions"><Link className="button" to="/register">Start learning for free <span>→</span></Link><a className="text-link" href="#how">See how it works <span>↓</span></a></div>
-          <div className="hero-note"><span className="avatars">S&nbsp; M&nbsp; T</span><span>Made for curious students</span><span className="dot-separator">•</span><span>English &amp; Bangla-ready</span></div>
-        </div>
-        <div className="hero-visual" aria-label="Illustration of a study dashboard">
-          <div className="glow" />
-          <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-          <div className="study-card">
-            <div className="card-top"><span className="mini-brand">✦ LearnMate</span><span className="status">● YOUR STUDY SPACE</span></div>
-            <div className="welcome">Good evening, learner <span>✦</span></div>
-            <div className="muted">Ready to make progress today?</div>
-            <div className="progress-label"><span>Weekly study goal</span><b>68%</b></div>
-            <div className="progress-track"><i /></div>
-            <div className="study-grid"><div className="study-tile purple"><span>▤</span><b>My courses</b><small>Keep everything organised</small></div><div className="study-tile mint"><span>✧</span><b>AI study chat</b><small>Get help with your notes</small></div></div>
-            <div className="tip"><span>✦</span><div><b>A little progress adds up.</b><small>Your next great idea starts with a question.</small></div></div>
-          </div>
-          <div className="float-chip chip-top">✦ <span>Learn at your pace</span></div>
-          <div className="float-chip chip-bottom">বাংলা <span>English + Bangla</span></div>
-        </div>
-      </section>
-
-      <section className="trust wrap"><span>ONE SPACE FOR YOUR LEARNING JOURNEY</span><div><b>Organise</b><i /> <b>Understand</b><i /> <b>Practise</b><i /> <b>Grow</b></div></section>
-
-      <section className="features-section" id="features"><div className="wrap"><div className="section-heading"><div className="eyebrow">BUILT AROUND THE WAY YOU LEARN</div><h2>Everything you need to <span>move forward.</span></h2><p>Less time searching through notes. More time understanding what matters.</p></div><div className="feature-grid">{features.map((feature) => <article className="feature-card" key={feature.title}><div className="feature-icon">{feature.icon}</div><h3>{feature.title}</h3><p>{feature.text}</p></article>)}</div></div></section>
-
-      <section className="how-section wrap" id="how"><div><div className="eyebrow">A SIMPLE STUDY FLOW</div><h2>Your materials.<br /><span>Your momentum.</span></h2></div><div className="steps"><p><b>01</b><span><strong>Add your materials</strong><small>Organise courses, upload PDFs, or paste your notes.</small></span></p><p><b>02</b><span><strong>Explore with assistance</strong><small>Ask questions and get help grounded in your material when available.</small></span></p><p><b>03</b><span><strong>Make revision count</strong><small>Use summaries and practice activities to reinforce learning.</small></span></p></div></section>
-
-      <footer className="footer"><div className="wrap footer-inner"><Link className="brand" to="/"><span className="brand-mark">✦</span> Learn<span>Mate</span></Link><span>AI Learning Assistant · A personalized study and revision support system</span><span>Built for students, with care.</span></div></footer>
-    </main>
-  );
+function Brand(){return <Link className="brand" to="/"><span className="brand-mark">✦</span> Learn<span>Mate</span></Link>}
+function AuthPage({mode}) {
+  const register=mode==='register', navigate=useNavigate();
+  const [form,setForm]=useState({fullName:'',email:'',password:''});
+  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
+  const change=e=>setForm({...form,[e.target.name]:e.target.value});
+  async function submit(e){e.preventDefault();setError('');setBusy(true);
+    try{
+      if(register){await api.post('/auth/register',form);const result=await api.post('/auth/login',{email:form.email,password:form.password});localStorage.setItem('ala_token',result.data.token);localStorage.setItem('ala_user',JSON.stringify(result.data.user));}
+      else {const result=await api.post('/auth/login',{email:form.email,password:form.password});localStorage.setItem('ala_token',result.data.token);localStorage.setItem('ala_user',JSON.stringify(result.data.user));}
+      navigate('/dashboard');
+    }catch(err){setError(err.response?.data?.error||'Could not connect to the server. Check that the backend is running.');}
+    finally{setBusy(false);}
+  }
+  return <main className="auth-shell"><header className="auth-nav wrap"><Brand/><Link to="/">Back to home</Link></header><section className="auth-card"><div className="eyebrow">YOUR PERSONAL STUDY SPACE</div><h1>{register?'Create your account':'Welcome back'}</h1><p>{register?'Start organising your learning journey.':'Sign in to continue learning.'}</p><form onSubmit={submit}>
+    {register&&<label>Full name<input name="fullName" value={form.fullName} onChange={change} minLength="2" maxLength="100" required placeholder="Your full name"/></label>}
+    <label>Email address<input type="email" name="email" value={form.email} onChange={change} required placeholder="you@example.com"/></label>
+    <label>Password<input type="password" name="password" value={form.password} onChange={change} minLength={register?8:1} required placeholder={register?'At least 8 characters':'Your password'}/></label>
+    {error&&<div className="form-error" role="alert">{error}</div>}
+    <button className="button auth-submit" disabled={busy}>{busy?'Please wait…':register?'Create account':'Log in'} <span>→</span></button>
+  </form><div className="auth-switch">{register?'Already have an account?':'New to LearnMate?'} <Link to={register?'/login':'/register'}>{register?'Log in':'Create an account'}</Link></div></section></main>;
 }
-
+function Protected({children}){return localStorage.getItem('ala_token')?children:<Navigate to="/login" replace/>}
+function Dashboard(){
+ const navigate=useNavigate(),[user,setUser]=useState(()=>{try{return JSON.parse(localStorage.getItem('ala_user')||'{}')}catch{return {}}});
+ const [courses,setCourses]=useState([]),[docs,setDocs]=useState([]),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[docTitle,setDocTitle]=useState(''),[docText,setDocText]=useState(''),[file,setFile]=useState(null),[message,setMessage]=useState(''),[error,setError]=useState(''),[loading,setLoading]=useState(true);
+ async function load(){setLoading(true);setError('');try{const [p,c,d]=await Promise.all([api.get('/users/profile'),api.get('/courses'),api.get('/documents')]);setUser(p.data.user);localStorage.setItem('ala_user',JSON.stringify(p.data.user));setCourses(c.data.courses||[]);setDocs(d.data.documents||[]);}catch(e){if(e.response?.status===401){localStorage.clear();navigate('/login');}else setError(e.response?.data?.error||'Unable to load dashboard data.');}finally{setLoading(false);}}
+ useEffect(()=>{load();},[]);
+ async function addCourse(e){e.preventDefault();try{await api.post('/courses',{title,description});setTitle('');setDescription('');setMessage('Course created.');load();}catch(e){setError(e.response?.data?.error||'Could not create course.');}}
+ async function addText(e){e.preventDefault();try{await api.post('/documents/text',{title:docTitle,text:docText});setDocTitle('');setDocText('');setMessage('Study text saved.');load();}catch(e){setError(e.response?.data?.error||'Could not save text.');}}
+ async function upload(e){e.preventDefault();if(!file)return;const data=new FormData();data.append('file',file);if(docTitle)data.append('title',docTitle);try{await api.post('/documents/upload',data,{headers:{'Content-Type':'multipart/form-data'}});setFile(null);setDocTitle('');setMessage('PDF uploaded and processed.');load();}catch(e){setError(e.response?.data?.error||'Could not upload PDF.');}}
+ async function removeCourse(id){if(!confirm('Delete this course?'))return;try{await api.delete('/courses/'+id);load();}catch(e){setError(e.response?.data?.error||'Could not delete course.');}}
+ async function removeDoc(id){if(!confirm('Delete this document?'))return;try{await api.delete('/documents/'+id);load();}catch(e){setError(e.response?.data?.error||'Could not delete document.');}}
+ async function logout(){try{await api.post('/auth/logout');}catch{}localStorage.removeItem('ala_token');localStorage.removeItem('ala_user');navigate('/login');}
+ return <main className="dashboard-shell"><header className="dash-nav wrap"><Brand/><div className="dash-user"><span>{user.fullName||'Student'}</span><button onClick={logout} className="logout-button">Log out</button></div></header><section className="dash-main wrap"><div className="dash-heading"><div><div className="eyebrow">YOUR LEARNING WORKSPACE</div><h1>Hello, {user.fullName?.split(' ')[0]||'learner'} <span>✦</span></h1><p>Keep your courses and study materials moving forward.</p></div><button className="button button-small" onClick={load}>Refresh data ↻</button></div>
+ {message&&<div className="form-success">{message}<button onClick={()=>setMessage('')}>×</button></div>}{error&&<div className="form-error">{error}</div>}
+ {loading?<p className="loading-note">Loading your workspace…</p>:<><div className="dash-stats"><article><small>YOUR COURSES</small><strong>{courses.length}</strong><span>Saved courses</span></article><article><small>STUDY MATERIALS</small><strong>{docs.length}</strong><span>Uploaded documents and notes</span></article><article><small>ACCOUNT</small><strong>Active</strong><span>{user.email}</span></article></div>
+ <div className="dash-columns"><section className="dash-panel"><div className="panel-heading"><div><h2>My courses</h2><p>Create and manage your subjects.</p></div></div><form className="inline-form" onSubmit={addCourse}><input value={title} onChange={e=>setTitle(e.target.value)} required maxLength="150" placeholder="Course name"/><input value={description} onChange={e=>setDescription(e.target.value)} maxLength="2000" placeholder="Short description (optional)"/><button className="button button-small">Add course</button></form><div className="resource-list">{courses.length?courses.map(c=><article key={c.id}><span className="resource-icon">▤</span><div><b>{c.title}</b><small>{c.description||'No description'} · {new Date(c.created_at).toLocaleDateString()}</small></div><button className="delete-button" onClick={()=>removeCourse(c.id)} aria-label={'Delete '+c.title}>Delete</button></article>):<p className="empty-state">No courses yet. Add your first course above.</p>}</div></section>
+ <section className="dash-panel"><div className="panel-heading"><div><h2>Study materials</h2><p>Save notes or upload a text-based PDF.</p></div></div><form className="stack-form" onSubmit={addText}><input value={docTitle} onChange={e=>setDocTitle(e.target.value)} required maxLength="255" placeholder="Material title"/><textarea value={docText} onChange={e=>setDocText(e.target.value)} minLength="20" maxLength="500000" placeholder="Paste at least 20 characters of study notes" rows="4"/><button className="button button-small" disabled={docText.trim().length<20}>Save notes</button></form><form className="upload-form" onSubmit={upload}><input type="file" accept="application/pdf,.pdf" onChange={e=>setFile(e.target.files?.[0]||null)}/><button className="button button-small" disabled={!file}>Upload PDF</button><small>PDF only · maximum 10 MB</small></form><div className="resource-list">{docs.length?docs.map(d=><article key={d.id}><span className="resource-icon">▧</span><div><b>{d.title}</b><small>{d.source_type?.toUpperCase()} · {d.processing_status}</small></div><button className="delete-button" onClick={()=>removeDoc(d.id)}>Delete</button></article>):<p className="empty-state">No study materials yet. Add notes or upload a PDF.</p>}</div></section></div></>}
+ <div className="dashboard-note"><b>AI study tools</b><span>Document Q&amp;A, AI summaries and quiz generation are not connected yet; they need their own backend AI endpoints.</span></div></section></main>;
+}
+function App(){return <Routes><Route path="/" element={<Landing/>}/><Route path="/login" element={<AuthPage mode="login"/>}/><Route path="/register" element={<AuthPage mode="register"/>}/><Route path="/dashboard" element={<Protected><Dashboard/></Protected>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes>}
+const features=[{icon:'▤',title:'Your materials, organised',text:'Keep course notes and learning documents together in one place.'},{icon:'✦',title:'Learn with AI support',text:'Ask questions about your study materials and explore concepts.'},{icon:'✓',title:'Revise with confidence',text:'Turn learning materials into summaries and practice activities.'}];
+function Landing(){return <main><nav className="nav wrap"><Brand/><div className="nav-links"><a href="#features">Features</a><a href="#how">How it works</a></div><div className="nav-actions"><Link className="login-link" to="/login">Log in</Link><Link className="button button-small" to="/register">Get started <span>→</span></Link></div></nav><section className="hero wrap"><div className="hero-copy"><div className="eyebrow"><span className="pulse"/> YOUR PERSONAL AI STUDY COMPANION</div><h1>Study smarter.<br/><span>Understand deeper.</span></h1><p className="hero-text">Bring your course materials together, ask better questions, and make every study session count.</p><div className="hero-actions"><Link className="button" to="/register">Start learning for free <span>→</span></Link><a className="text-link" href="#how">See how it works ↓</a></div><div className="hero-note"><span className="avatars">S&nbsp; M&nbsp; T</span><span>Made for curious students</span><span>•</span><span>English &amp; Bangla-ready</span></div></div><div className="hero-visual"><div className="glow"/><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="study-card"><div className="card-top"><span className="mini-brand">✦ LearnMate</span><span className="status">● YOUR STUDY SPACE</span></div><div className="welcome">Good evening, learner <span>✦</span></div><div className="muted">Ready to make progress today?</div><div className="progress-label"><span>Weekly study goal</span><b>68%</b></div><div className="progress-track"><i/></div><div className="study-grid"><div className="study-tile purple"><span>▤</span><b>My courses</b><small>Keep everything organised</small></div><div className="study-tile mint"><span>✧</span><b>Study materials</b><small>Get help with your notes</small></div></div><div className="tip"><span>✦</span><div><b>A little progress adds up.</b><small>Your next great idea starts with a question.</small></div></div></div><div className="float-chip chip-top">✦ <span>Learn at your pace</span></div><div className="float-chip chip-bottom">বাংলা <span>English + Bangla</span></div></div></section><section className="trust wrap"><span>ONE SPACE FOR YOUR LEARNING JOURNEY</span><div><b>Organise</b><i/><b>Understand</b><i/><b>Practise</b><i/><b>Grow</b></div></section><section className="features-section" id="features"><div className="wrap"><div className="section-heading"><div className="eyebrow">BUILT AROUND THE WAY YOU LEARN</div><h2>Everything you need to <span>move forward.</span></h2><p>Less time searching through notes. More time understanding what matters.</p></div><div className="feature-grid">{features.map(f=><article className="feature-card" key={f.title}><div className="feature-icon">{f.icon}</div><h3>{f.title}</h3><p>{f.text}</p></article>)}</div></div></section><section className="how-section wrap" id="how"><div><div className="eyebrow">A SIMPLE STUDY FLOW</div><h2>Your materials.<br/><span>Your momentum.</span></h2></div><div className="steps"><p><b>01</b><span><strong>Add your materials</strong><small>Organise courses, upload PDFs, or paste your notes.</small></span></p><p><b>02</b><span><strong>Explore with assistance</strong><small>Ask questions and get help grounded in your material when available.</small></span></p><p><b>03</b><span><strong>Make revision count</strong><small>Use summaries and practice activities to reinforce learning.</small></span></p></div></section><footer className="footer"><div className="wrap footer-inner"><Brand/><span>AI Learning Assistant · A personalized study and revision support system</span><span>Built for students, with care.</span></div></footer></main>}
 export default App;
