@@ -1,6 +1,6 @@
 # CSE4104 Project Documentation
 
-This folder holds the original weekly submissions and supporting project documents for team CSE4104-7G-T10.
+This folder contains weekly progress reports and supporting project documents for team CSE4104-7G-T10.
 
 | Week | Deliverable | Status |
 |---|---|---|
@@ -9,13 +9,19 @@ This folder holds the original weekly submissions and supporting project documen
 | 3 | Software Requirements Specification | Located and reviewed |
 | 4 | System Design & Software Architecture | Located and reviewed |
 | 5 | UI/UX Design & Development Planning | Located and reviewed |
+| 6 | Backend Development and Database Implementation | Source and report draft committed; live runtime tests and evidence pending |
+| 7 | Frontend Development and Backend API Integration | React frontend and report committed; live end-to-end tests and screenshots pending |
 
 ## Week 2 verification
+Available materials establish Week 1, Week 3, Week 4, and Week 5 deliverables, but do not establish the exact independent Week 2 assignment prompt. Verify it against the instructor's actual instructions before marking it complete.
 
-The materials currently available establish Week 1, Week 3, Week 4, and Week 5 deliverables. They do not establish the exact independent Week 2 assignment prompt. The Week 4 design document itself notes that a separate Week 2 file was unavailable when it was prepared.
+## Week 7 evidence
+- Frontend source: `../frontend/`
+- Frontend setup: `../frontend/README.md`
+- Progress report: `Week07_Frontend_Progress.md`
+- Screenshot instructions: `../screenshots/README.md`
+- Build workflow: `../.github/workflows/frontend-ci.yml`
 
-A filename containing "week2" does not prove that the document is the required Week 2 assignment. Its contents must be checked against the instructor's actual Week 2 instructions. Until then, Week 2 remains pending and must not be represented as completed.
+The automated frontend production build passed in GitHub Actions. Live PostgreSQL/API testing and real screenshots remain pending until the team runs the application locally.
 
-## File handling
-
-Keep original submitted files unchanged. Use descriptive filenames and put revised versions in a clearly labelled version or revisions folder. Do not commit credentials, API keys, passwords, or private environment files.
+Keep original submissions unchanged. Never commit credentials, API keys, passwords, or private environment files.
