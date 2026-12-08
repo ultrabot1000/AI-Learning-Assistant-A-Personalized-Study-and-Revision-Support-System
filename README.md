@@ -28,7 +28,7 @@ A student-focused application that helps university students organize course mat
 
 | Layer | Technology |
 |---|---|
-| Frontend | React.js, Tailwind CSS, react-i18next (planned) |
+| Frontend | React 18, Vite, React Router, Axios, responsive CSS |
 | Backend | Node.js, Express.js |
 | Database | PostgreSQL; pgvector integration is planned for the retrieval phase |
 | Authentication | JWT and bcrypt |
@@ -46,7 +46,7 @@ documentation/      # Weekly reports and project documents
 design/             # UI/UX screens and wireframes
 diagrams/           # Architecture, ER, UML and activity diagrams
 postman/            # API test collection
-frontend/           # React application (planned)
+frontend/           # React application
 README.md
 ```
 
@@ -122,9 +122,19 @@ Import `postman/AI-Learning-Assistant.postman_collection.json` into Postman. Set
 - Backend setup guide: `backend/README.md`
 - Progress report draft: `documentation/Week06_Backend_Progress.md`
 
+## Week 7 Deliverables
+
+- React/Vite frontend: `frontend/`
+- Frontend setup guide: `frontend/README.md`
+- Frontend progress report: `documentation/Week07_Frontend_Progress.md`
+- Screenshot instructions: `screenshots/README.md`
+- Frontend CI build workflow: `.github/workflows/frontend-ci.yml`
+
+The frontend build passed in GitHub Actions. Live backend/database end-to-end tests and genuine UI screenshots still require the team to run the application locally.
+
 ## Not Yet Implemented
 
-Document upload and extraction, chunking and vector embeddings, document-grounded chat, AI summaries, quiz generation and attempt APIs, password reset, refresh tokens, and admin-management APIs remain future work. The current backend is an initial functional scaffold; it is not yet a complete implementation of the full SRS.
+Document upload and extraction, chunking and vector embeddings, document-grounded chat, AI summaries, quiz generation and attempt APIs, password reset, refresh tokens, and admin-management APIs remain future work. The current backend is an initial functional scaffold; it is not yet a complete implementation of the full SRS. The Week 7 frontend currently integrates the available authentication, profile, course, and document APIs; AI interaction and admin screens are not implemented because matching backend endpoints are unavailable.
 
 ## Contribution Workflow
 
